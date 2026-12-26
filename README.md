@@ -71,7 +71,7 @@ dep-evtol-digital-twin/
 
 ### Pinout & Wiring Configuration
 
-![Schematic](Main_Schematic_2026-10-10.jpg)
+![Schematic](Main_Schematic.jpg)
 
 ```text
 [AC Mains Wall Power]
