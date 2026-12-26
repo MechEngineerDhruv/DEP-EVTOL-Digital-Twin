@@ -59,7 +59,7 @@ The platform separates real-time hardware acquisition, physics solving, and brow
   - **Custom Automated Step-Sweep Builder & A/B Baseline Overlay:** Run repeatable PWM step sweeps alongside the 22-second Hover Cycle, and overlay any saved baseline CSV as a dashed amber reference curve on the Thrust and Efficiency charts.
   - **Live Thrust Filtering & Vibration KPI:** Toggle **Raw**, **Moving Average**, or **Savitzky-Golay** smoothing while tracking detrended mechanical vibration (**$\pm 1\sigma$ g**).
   - **Guided Load Cell Calibration & HTML/PDF Engineering Report:** Automatically compute polarity-corrected HX711 factors from a known reference weight, and export a self-contained HTML report (printable to PDF via `Ctrl+P`) containing executive KPIs, 8-rotor lift projections, quadratic model equations, 200-DPI Matplotlib/Seaborn figures, and the safety event log.
-- **Custom 32A Hardware Modification (`R100` → `R010`):** Replaces the stock $0.1\,\Omega$ INA219 shunt with a **$0.01\,\Omega$ 3W SMD2512 sense resistor**, cutting shunt heat dissipation by $10\times$ ($22.5\,\text{W} \rightarrow 2.25\,\text{W}$ at $15\,\text{A}$) and raising the measurable current ceiling from `3.2 A` to `32 A`.
+- **Custom 32A Hardware Modification (`R100` → `R010`):** Replaces the stock $0.1\text{ }\Omega$ INA219 shunt with a **$0.01\text{ }\Omega$ 3W SMD2512 sense resistor**, cutting shunt heat dissipation by $10\times$ ($22.5\text{ W} \rightarrow 2.25\text{ W}$ at $15\text{ A}$) and raising the measurable current ceiling from `3.2 A` to `32 A`.
 
 ---
 
@@ -67,36 +67,36 @@ The platform separates real-time hardware acquisition, physics solving, and brow
 
 ### 1. Real-Time 2-Node Lumped-Parameter Thermal Network (LPTN)
 
-On every 50 Hz packet (guarded against timestamp jumps $\Delta t \le 0$ or $\Delta t > 1.0\,\text{s}$), `BLDCThermalModel.step()` integrates the coupled stator-winding and rotor-bell thermal capacitance ODEs:
+On every 50 Hz packet (guarded against timestamp jumps $\Delta t \le 0$ or $\Delta t > 1.0\text{ s}$), `BLDCThermalModel.step()` integrates the coupled stator-winding and rotor-bell thermal capacitance ODEs:
 
 - **Temperature-Dependent Copper Resistance:**
   $$R_{\text{eff}}(T_s) = R_{25}\left[1 + \alpha_{\text{Cu}}(T_s - 25)\right], \quad \alpha_{\text{Cu}} = 0.00393\text{ }^\circ\text{C}^{-1}$$
 - **Internal Motor Heat Generation (Joule + 5% Magnetic Core/Switching Loss):**
-  $$P_{\text{loss}} = I^2 R_{\text{eff}}(T_s) + 0.05\,P_{\text{elec}}$$
+  $$P_{\text{loss}} = I^2 R_{\text{eff}}(T_s) + 0.05 P_{\text{elec}}$$
 - **Propwash Forced Convection Coefficient:**
-  $$h_{\text{conv}} = 12.0 + 4.5\sqrt{\max(F_T,\, 0)} \quad \left[\text{W/(m}^2\cdot\text{K)}\right]$$
+  $$h_{\text{conv}} = 12.0 + 4.5\sqrt{\max(F_T, 0)} \quad \left[\text{W/(m}^2\cdot\text{K)}\right]$$
 - **Coupled Forward-Euler Thermal ODEs & PLA Mount Interface Coupling:**
   $$C_{\text{stator}}\frac{dT_s}{dt} = P_{\text{loss}} - \frac{T_s - T_b}{R_{\text{gap}}} - \frac{T_s - T_{\text{amb}}}{R_{\text{mount}}}$$
   $$C_{\text{bell}}\frac{dT_b}{dt} = \frac{T_s - T_b}{R_{\text{gap}}} - h_{\text{conv}} A_{\text{bell}}(T_b - T_{\text{amb}})$$
-  $$T_{\text{mount}} = T_{\text{amb}} + 0.45\,(T_s - T_{\text{amb}})$$
+  $$T_{\text{mount}} = T_{\text{amb}} + 0.45 (T_s - T_{\text{amb}})$$
 
 ### 2. Spatial 3D CAD Thermal Field Mapping & Mesh Decimation
 
 When `.stl` or `.obj` CAD files are loaded, `precompute_cad_thermal_fields()` computes dimensionless vertex weights **once** so live 3D thermal updates require only $O(N)$ NumPy vector operations:
 
 - **Motor Mesh Temperature Field:** Uses normalized axial position $u \in [0, 1]$ (from motor-to-mount contact plane to shaft tip) and normalized radius $r_{\text{norm}} \in [0, 1]$:
-  $$w_{\text{core}} = (1 - 0.55\,r_{\text{norm}})\exp\!\left(-\left(\frac{u - 0.42}{0.28}\right)^2\right), \quad w_{\text{flange}} = 0.65\exp\!\left(-\left(\frac{u}{0.14}\right)^2\right)$$
-  $$T_{\text{motor}}(v) = \operatorname{clip}\!\left(T_b + (T_s - T_b)\,w_{\text{core}} - (T_b - T_{\text{mount}})\,w_{\text{flange}} - (T_b - T_{\text{amb}})\,w_{\text{shaft}}, \; T_{\text{amb}}, \; T_s\right)$$
-- **PLA Cantilever Mount Conduction Decay:** Computes shortest Euclidean distance $d_{\text{eff}}$ (mm) from each mount vertex to the motor flange contact zone and applies a 1D fin-conduction exponential profile ($\lambda = 22.0\,\text{mm}$):
-  $$T_{\text{PLA}}(v) = T_{\text{amb}} + (T_{\text{mount}} - T_{\text{amb}})\exp\!\left(-\frac{d_{\text{eff}}}{22.0}\right)$$
+  $$w_{\text{core}} = (1 - 0.55 r_{\text{norm}})\exp\left(-\left(\frac{u - 0.42}{0.28}\right)^2\right), \quad w_{\text{flange}} = 0.65\exp\left(-\left(\frac{u}{0.14}\right)^2\right)$$
+  $$T_{\text{motor}}(v) = \mathrm{clip}\left(T_b + (T_s - T_b) w_{\text{core}} - (T_b - T_{\text{mount}}) w_{\text{flange}} - (T_b - T_{\text{amb}}) w_{\text{shaft}}, \quad T_{\text{amb}}, \quad T_s\right)$$
+- **PLA Cantilever Mount Conduction Decay:** Computes shortest Euclidean distance $d_{\text{eff}}$ (mm) from each mount vertex to the motor flange contact zone and applies a 1D fin-conduction exponential profile ($\lambda = 22.0\text{ mm}$):
+  $$T_{\text{PLA}}(v) = T_{\text{amb}} + (T_{\text{mount}} - T_{\text{amb}})\exp\left(-\frac{d_{\text{eff}}}{22.0}\right)$$
 - **WebGL Mesh Protection:** Meshes exceeding `3,500` triangles per part are automatically simplified using a 10-iteration binary-search voxel-clustering algorithm (`_simplify_mesh_numpy()`) unless **Auto-Optimize Mesh** is unchecked.
 
 ### 3. Propulsion Metrics, Vibration, Twin Residual & Guided Calibration
 
-- **Propulsive Efficiency:** $\eta = F_T / P_{\text{elec}}$ (g/W), zero-clamped when $P_{\text{elec}} \le 0.5\,\text{W}$ to suppress idle noise.
+- **Propulsive Efficiency:** $\eta = F_T / P_{\text{elec}}$ (g/W), zero-clamped when $P_{\text{elec}} \le 0.5\text{ W}$ to suppress idle noise.
 - **Real-Time Aerodynamic Fit:** Fits $F_T(\text{PWM}) = a\cdot\text{PWM}^2 + b\cdot\text{PWM} + c$ once $>3$ distinct throttle steps are logged, alongside an 8-rotor eVTOL extrapolation ($\text{Lift}_{\text{kg}} = 8 F_T / 1000$, $\text{Power}_{\text{kW}} = 8 P_{\text{elec}} / 1000$).
 - **Detrended Mechanical Vibration ($\pm 1\sigma$):** Fits and removes a local linear slope over the last 25 raw thrust samples (`compute_vibration_std_g()`) so throttle ramps do not inflate the structural vibration standard deviation.
-- **Physical vs. Virtual Residual:** $\Delta F = F_{\text{phys}} - F_{\text{virt}}$ and $\%\text{Error} = 100 \cdot \Delta F / \max(\vert{}F_{\text{virt}}\vert{}, 25.0)$, using live Ansys ROM thrust when connected or the quadratic polynomial model otherwise.
+- **Physical vs. Virtual Residual:** $\Delta F = F_{\text{phys}} - F_{\text{virt}}$ and Percent Error $= 100 \cdot \Delta F / \max(\vert F_{\text{virt}}\vert, 25.0)$, using live Ansys ROM thrust when connected or the quadratic polynomial model otherwise.
 - **Guided Load Cell Calibration:** Given a known reference weight $m_{\text{known}}$ reading as $F_{\text{measured}}$ under factor $k_{\text{curr}}$, the exact polarity-corrected HX711 scalar is:
   $$k_{\text{new}} = k_{\text{curr}} \cdot \frac{F_{\text{measured}}}{m_{\text{known}}}$$
 
@@ -123,13 +123,13 @@ All automated watchdogs execute inside the 50 Hz `TelemetryEngine` thread when *
 
 | Protection Layer | Trigger Condition | Automated Action |
 | :--- | :--- | :--- |
-| **Stage 1: PLA Thermal Caution** | $T_{\text{mount}} \ge 48.0\,^\circ\text{C}$ | Displays amber warning banner approaching derate threshold. |
-| **Stage 2: Proportional Thermal Derating** | $52.0\,^\circ\text{C} \le T_{\text{mount}} < 55.0\,^\circ\text{C}$ | Smoothly caps ESC PWM from `1600 µs` down to `1200 µs`: $\text{PWM}_{\max} = 1600 - 400 \cdot \frac{T_{\text{mount}} - 52}{3}$. |
-| **Stage 3: PLA Critical Auto-E-Stop** | $T_{\text{mount}} \ge 55.0\,^\circ\text{C}$ ($T_g \approx 60\,^\circ\text{C}$) | Immediately flushes `{"pwm": 1000}` disarm packet, halts engine, and latches red alert banner. |
+| **Stage 1: PLA Thermal Caution** | $T_{\text{mount}} \ge 48.0^\circ\text{C}$ | Displays amber warning banner approaching derate threshold. |
+| **Stage 2: Proportional Thermal Derating** | $52.0^\circ\text{C} \le T_{\text{mount}} < 55.0^\circ\text{C}$ | Smoothly caps ESC PWM from `1600 µs` down to `1200 µs`: $\text{PWM}_{\max} = 1600 - 400 \cdot \frac{T_{\text{mount}} - 52}{3}$. |
+| **Stage 3: PLA Critical Auto-E-Stop** | $T_{\text{mount}} \ge 55.0^\circ\text{C}$ ($T_g \approx 60^\circ\text{C}$) | Immediately flushes `{"pwm": 1000}` disarm packet, halts engine, and latches red alert banner. |
 | **Over-Current Cutout** | $I > I_{\max}$ (default `18.0 A`) | Immediately disarms ESC (`1000 µs`) to protect motor windings, 30A ESC, and R010 shunt. |
-| **12V Bus Brownout Cutout** | $\text{PWM} > 1050\,\mu\text{s}$ and $1.0\,\text{V} < V < V_{\min}$ (default `10.5 V`) | Immediately disarms ESC on SMPS sag or rotor stall under load. |
-| **USB Heartbeat Watchdog** | No valid ESP32 packet for $> 1.5\,\text{s}$ (Hardware mode) | Trips safe disarm and stops the session if the USB link disconnects or firmware hangs. |
-| **Tare Safety Interlock** | Attempting HX711 tare while $\text{PWM} > 1000\,\mu\text{s}$ or mission active | Blocks tare command with a negative UI notification to prevent zeroing under thrust. |
+| **12V Bus Brownout Cutout** | $\text{PWM} > 1050\text{ }\mu\text{s}$ and $1.0\text{ V} < V < V_{\min}$ (default `10.5 V`) | Immediately disarms ESC on SMPS sag or rotor stall under load. |
+| **USB Heartbeat Watchdog** | No valid ESP32 packet for $> 1.5\text{ s}$ (Hardware mode) | Trips safe disarm and stops the session if the USB link disconnects or firmware hangs. |
+| **Tare Safety Interlock** | Attempting HX711 tare while $\text{PWM} > 1000\text{ }\mu\text{s}$ or mission active | Blocks tare command with a negative UI notification to prevent zeroing under thrust. |
 | **Hardware & Software Manual E-STOP** | Physical **20A Toggle Switch OFF** or pinned red **🚨 EMERGENCY STOP** | Cuts DC rail physically or flushes `1000 µs` immediately over UART before closing port. |
 
 ---
@@ -230,7 +230,7 @@ dep-evtol-digital-twin/
 | **Hardware Safety** | 20A 12V Heavy-Duty Illuminated Toggle Switch (guarded cover) | Instant physical DC bus cut-off |
 | **Thrust Sensing** | 5 kg Straight-Bar Aluminum Load Cell (`80×12.7×12.7 mm`) + HX711 | 24-bit differential thrust measurement (10 SPS stock / 80 SPS mod) |
 | **Power Sensing** | CJMCU-219 (INA219) I2C Sensor (`0.01Ω` 3W SMD2512 R010 Mod) | Bus voltage (`V`), high-current (`0–32 A`), and electrical power (`W`) |
-| **Structure** | FDM 3D-Printed PLA Bottom Stand (`60×60 mm`) & Cantilever Mount | ≥50% infill; monitored continuously against PLA $T_g \approx 60\,^\circ\text{C}$ |
+| **Structure** | FDM 3D-Printed PLA Bottom Stand (`60×60 mm`) & Cantilever Mount | ≥50% infill; monitored continuously against PLA $T_g \approx 60^\circ\text{C}$ |
 
 ### Pinout & Wiring Configuration
 
@@ -262,9 +262,9 @@ dep-evtol-digital-twin/
 
 Before wiring the power rail, modify the stock **INA219** module to handle the 12A–15A+ peak current of the A2212 BLDC motor without thermal burnout:
 
-1. **Locate the Factory Shunt:** Identify the surface-mount `R100` ($0.1\,\Omega$) shunt resistor across `VIN+` and `VIN-` on the CJMCU-219 board.
+1. **Locate the Factory Shunt:** Identify the surface-mount `R100` ($0.1\text{ }\Omega$) shunt resistor across `VIN+` and `VIN-` on the CJMCU-219 board.
 2. **Desolder `R100`:** Apply flux and remove the factory shunt using a hot-air station or wide chisel-tip soldering iron, then clean the pads with solder wick.
-3. **Solder `R010`:** Install a **$0.01\,\Omega$ (`R010`) 3W SMD2512 sense resistor** with solid thermal fillets. This reduces shunt power dissipation by $10\times$ ($P = I^2 R$) and expands the measurable current ceiling to **32A** (compensated by a $10\times$ software multiplier in the ESP32 firmware).
+3. **Solder `R010`:** Install a **$0.01\text{ }\Omega$ (`R010`) 3W SMD2512 sense resistor** with solid thermal fillets. This reduces shunt power dissipation by $10\times$ ($P = I^2 R$) and expands the measurable current ceiling to **32A** (compensated by a $10\times$ software multiplier in the ESP32 firmware).
 4. **Verify Continuity:** Check across `VIN+` and `VIN-` with a multimeter and confirm no adjacent I2C pins (`SDA`, `SCL`, `VCC`, `GND`) are bridged.
 
 ---
@@ -405,5 +405,5 @@ All structural parts are 3D-printed in **PLA** (50%+ infill recommended) to damp
 
 **Dhruv UP**  
 Department of Mechanical Engineering  
-Atria Institute of Technology, Bengaluru, Karnataka, India  
+Atria Institute of Technology, Bengaluru, Karnataka, India
 GitHub: [@MechEngineerDhruv](https://github.com/MechEngineerDhruv)
