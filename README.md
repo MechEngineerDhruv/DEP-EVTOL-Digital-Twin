@@ -192,7 +192,7 @@ Stored automatically beside `Main_Code_21.py` (recommended to keep in `.gitignor
 ## 📁 Repository Structure
 
 ```text
-dep-evtol-digital-twin/
+DEP-EVTOL-Digital-Twin/
 ├── 3D_Model/                                    # Fusion 360 (.f3d/.f3z), STEP, SolidWorks & STL CAD files
 │   ├── Full Assembly.f3z / Full Assembly.step
 │   ├── BLDC Motor A2212.f3d / .step
@@ -311,8 +311,8 @@ All structural parts are 3D-printed in **PLA** (50%+ infill recommended) to damp
 
 1. **Clone the Repository:**
    ```bash
-   git clone [https://github.com/MechEngineerDhruv/dep-evtol-digital-twin.git](https://github.com/MechEngineerDhruv/dep-evtol-digital-twin.git)
-   cd dep-evtol-digital-twin
+   git clone [https://github.com/MechEngineerDhruv/DEP-EVTOL-Digital-Twin.git](https://github.com/MechEngineerDhruv/DEP-EVTOL-Digital-Twin.git)
+   cd DEP-EVTOL-Digital-Twin
    ```
 2. **Open Latest Firmware:** Open `Arduino_Code/DTI_Main_Code_ESP32_New/DTI_Main_Code_ESP32_New.ino` in the Arduino IDE.
 3. **Select Board & Core:** Install **esp32** by Espressif Systems (**v3.x.x**, required for the `ledcAttach(ESC_PIN, 50, 16)` API) and select **ESP32 Dev Module**.
