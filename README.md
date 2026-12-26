@@ -36,41 +36,7 @@ A real-time, bidirectional **Hardware-in-the-Loop (HIL) Cyber-Physical Digital T
 
 The platform separates real-time hardware acquisition, physics solving, and browser/WebView rendering into isolated layers so high-frequency logging and safety trips never stall on UI interactions:
 
-```text
-┌──────────────────────────────────────────────────────────────────────────────────────────┐
-│  1. OBSERVABLE PHYSICAL ELEMENT (Test Bench)                                             │
-│  [12V 25A SMPS] ──► [20A Toggle Switch] ──► [32A R010 INA219] ──► [30A ESC] ──► [BLDC]   │
-│                                                                                   │      │
-│  [3D-Printed PLA Cantilever Mount] ◄── Thrust Force ── [1045 Prop]                │      │
-│           │                                                                       │      │
-│  [5 kg Load Cell + HX711 24-bit ADC]                                              ▼      │
-└───────────┼───────────────────────────────────────────────────────────────────────┼──────┘
-            │ DT/SCK (GPIO 4/5) + I2C (GPIO 21/22)             50 Hz PWM (GPIO 18)  │
-            ▼                                                                       │
-┌───────────────────────────────────────────────────────────────────────────────────┴──────┐
-│  2. DATA COLLECTION & DEVICE CONTROL ENTITY (ESP32-WROOM-32 Edge Node)                   │
-│  • Samples HX711 thrust & R010-scaled INA219 voltage/current/power at 50 Hz              │
-│  • Receives change-only JSON commands {pwm, cal, tare} and drives 16-bit LEDC PWM        │
-└───────────┬───────────────────────────────────────────────────────────▲──────────────────┘
-            │ USB-UART JSON @ 115200–921600 baud (50+ Hz)               │ Change-only Uplink
-            ▼                                                           │
-┌───────────────────────────────────────────────────────────────────────┴──────────────────┐
-│  3. DIGITAL TWIN CORE ENTITY (Python TelemetryEngine — Dedicated 50 Hz OS Thread)        │
-│  • Sources: Physical ESP32 Serial  |  50 Hz Synthetic BLDC Sim  |  1x/2x/5x CSV Replay   │
-│  • 2-Node LPTN Thermal ODE Solver (Stator / Bell / PLA Mount Interface)                  │
-│  • Auto-Protect Watchdogs (52 °C Derate, 55 °C E-Stop, Over-Current, Brownout, Heartbeat)│
-│  • Dual-Buffer Store (150-sample live deque + unbounded full_log) + rig_config.json      │
-│  • Bidirectional MQTT Bridge ◄──────────► [Ansys Twin Builder 3D ROM (Mosquitto :1883)]  │
-└───────────┬──────────────────────────────────────────────────────────────────────────────┘
-            │ Single Coordinated asyncio UI Timer (1–5 FPS 2D | 1–3 s 3D Restyle)
-            ▼
-┌──────────────────────────────────────────────────────────────────────────────────────────┐
-│  4. USER ENTITY (Standalone Windows Desktop App — NiceGUI + pywebview Edge WebView2)     │
-│  • Pinned Safety Header (E-STOP, Start/Stop, Active Motor & Auto-Protect Pills)          │
-│  • Left Pane: 10 Live KPIs, 8-Rotor eVTOL Banner, 2x2 Dark Plotly Charts, Seaborn Stats  │
-│  • Right Pane: Exact-CAD 3D Mesh3d Thermal Viewer (15-Stop Turbo) + Safety Event Console │
-└──────────────────────────────────────────────────────────────────────────────────────────┘
-```
+![System Architecture (ISO 23247 Mapping) Block Diagram](Block_Diagram.jpg)
 
 ---
 
@@ -233,12 +199,14 @@ dep-evtol-digital-twin/
 │   └── ...                                      # Legacy ESP32 / ESP8266 reference sketches
 ├── Drawings/                                    # Engineering drawings (PDF/PNG) & load cell mechanical diagrams
 ├── Python_Code/
-│   ├── Main_Code_21.py                          # Latest: Full Cyber-Physical Desktop Suite (v20.2 / v21)
+│   ├── Main_Code_21.py                          # Latest: Full Cyber-Physical Desktop Suite (v20.2 / v21) (Copy)
 │   └── Older Versions/                          # Archived Streamlit & NiceGUI iterations (v1–v20)
 ├── Schematics/                                  # Main Schematic DTI (PDF/PNG), ESP32 pinouts & load cell wiring
+├── dep_digital_twin.py                          # Latest: Full Cyber-Physical Desktop Suite (v20.2 / v21)
 ├── Full-Assembly-Rendering.jpg
 ├── Main_Schematic.jpg
 ├── Real_Project_Hardware.jpg
+├── Block_Diagram.jpg
 ├── test-stand.jpg
 ├── .gitignore                                   # Excludes venv/, rig_config.json, saved_cad/, CSVs & HTML reports
 ├── requirements.txt                             # Python dependencies (NiceGUI, pywebview, NumPy, SciPy, Trimesh, etc.)
