@@ -94,7 +94,7 @@ When `.stl` or `.obj` CAD files are loaded, `precompute_cad_thermal_fields()` co
 ### 3. Propulsion Metrics, Vibration, Twin Residual & Guided Calibration
 
 - **Propulsive Efficiency:** $\eta = F_T / P_{\text{elec}}$ (g/W), zero-clamped when $P_{\text{elec}} \le 0.5\text{ W}$ to suppress idle noise.
-- **Real-Time Aerodynamic Fit:** Fits $F_T(\text{PWM}) = a\cdot\text{PWM}^2 + b\cdot\text{PWM} + c$ once $>3$ distinct throttle steps are logged, alongside an 8-rotor eVTOL extrapolation ($\text{Lift}_{\text{kg}} = 8 F_T / 1000$, $\text{Power}_{\text{kW}} = 8 P_{\text{elec}} / 1000$).
+- **Real-Time Aerodynamic Fit:** Fits $F_T(\text{PWM}) = a \cdot \text{PWM}^2 + b \cdot \text{PWM} + c$ once $> 3$ distinct throttle steps are logged, alongside an 8-rotor eVTOL extrapolation ($\text{Lift (kg)} = 8 F_T / 1000$, $\text{Power (kW)} = 8 P_{\text{elec}} / 1000$).
 - **Detrended Mechanical Vibration ($\pm 1\sigma$):** Fits and removes a local linear slope over the last 25 raw thrust samples (`compute_vibration_std_g()`) so throttle ramps do not inflate the structural vibration standard deviation.
 - **Physical vs. Virtual Residual:** $\Delta F = F_{\text{phys}} - F_{\text{virt}}$ and Percent Error $= 100 \cdot \Delta F / \max(\vert F_{\text{virt}}\vert, 25.0)$, using live Ansys ROM thrust when connected or the quadratic polynomial model otherwise.
 - **Guided Load Cell Calibration:** Given a known reference weight $m_{\text{known}}$ reading as $F_{\text{measured}}$ under factor $k_{\text{curr}}$, the exact polarity-corrected HX711 scalar is:
