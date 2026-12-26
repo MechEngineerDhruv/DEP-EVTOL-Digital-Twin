@@ -1,14 +1,19 @@
 # 🚁 Digital Twin Framework for Real-Time Rotor Thrust, Power & 3D Thermal Monitoring in DEP Systems
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![NiceGUI](https://img.shields.io/badge/UI-NiceGUI%20%2F%20WebView2-10b981)
-![ISO 23247](https://img.shields.io/badge/Standard-ISO%2023247%20HIL-009688)
-![ESP32](https://img.shields.io/badge/Edge-ESP32%20%2B%20HX711%20%2F%20INA219-E7352C?logo=espressif&logoColor=white)
-![Plotly 3D](https://img.shields.io/badge/3D%20Twin-Plotly%20WebGL%20%2F%20Ansys%20Turbo-3F4F75?logo=plotly&logoColor=white)
-![LPTN Thermal](https://img.shields.io/badge/Physics-2--Node%20LPTN%20%2B%20Auto--Protect-F7931E)
-![Ansys MQTT](https://img.shields.io/badge/Co--Sim-MQTT%20%2B%20Ansys%20Twin%20Builder-660066)
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/UI-NiceGUI%20%2F%20WebView2-10b981" alt="NiceGUI">
+  <img src="https://img.shields.io/badge/Standard-ISO%2023247%20HIL-009688" alt="ISO 23247">
+  <img src="https://img.shields.io/badge/Edge-ESP32%20%2B%20HX711%20%2F%20INA219-E7352C?logo=espressif&logoColor=white" alt="ESP32">
+  <br>
+  <img src="https://img.shields.io/badge/3D%20Twin-Plotly%20WebGL%20%2F%20Ansys%20Turbo-3F4F75?logo=plotly&logoColor=white" alt="Plotly 3D">
+  <img src="https://img.shields.io/badge/Physics-2--Node%20LPTN%20%2B%20Auto--Protect-F7931E" alt="LPTN Thermal">
+  <img src="https://img.shields.io/badge/Co--Sim-MQTT%20%2B%20Ansys%20Twin%20Builder-660066" alt="Ansys MQTT">
+</p>
 
-![Complete Physical DEP Hardware Test Bench](Real_Project_Hardware.jpg)
+<p align="center">
+  <img src="Real_Project_Hardware.jpg" alt="Complete Physical DEP Hardware Test Bench" width="900">
+</p>
 
 A real-time, bidirectional **Hardware-in-the-Loop (HIL) Cyber-Physical Digital Twin** designed to characterize and protect Distributed Electric Propulsion (DEP) units for Electric Vertical Takeoff and Landing (eVTOL) aircraft. Architected around the **ISO 23247 Digital Twin Reference Framework**, this system links a 100% 3D-printed PLA horizontal cantilever thrust stand and ESP32 edge controller to a standalone Python/NiceGUI desktop analytics engine, a live 2-node Lumped-Parameter Thermal Network (LPTN) mapped onto exact 3D CAD geometry, closed-loop hardware safety watchdogs, and Ansys Twin Builder Reduced-Order Models (ROMs) over MQTT.
 
