@@ -1,5 +1,13 @@
 # 🚁 Digital Twin Framework for Real-Time Rotor Thrust, Power & 3D Thermal Monitoring in DEP Systems
 
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![NiceGUI](https://img.shields.io/badge/UI-NiceGUI%20%2F%20WebView2-10b981)
+![ISO 23247](https://img.shields.io/badge/Standard-ISO%2023247%20HIL-009688)
+![ESP32](https://img.shields.io/badge/Edge-ESP32%20%2B%20HX711%20%2F%20INA219-E7352C?logo=espressif&logoColor=white)
+![Plotly 3D](https://img.shields.io/badge/3D%20Twin-Plotly%20WebGL%20%2F%20Ansys%20Turbo-3F4F75?logo=plotly&logoColor=white)
+![LPTN Thermal](https://img.shields.io/badge/Physics-2--Node%20LPTN%20%2B%20Auto--Protect-F7931E)
+![Ansys MQTT](https://img.shields.io/badge/Co--Sim-MQTT%20%2B%20Ansys%20Twin%20Builder-660066)
+
 ![Complete Physical DEP Hardware Test Bench](Real_Project_Hardware.jpg)
 
 A real-time, bidirectional **Cyber-Physical Digital Twin** designed to evaluate Distributed Electric Propulsion (DEP) units for Electric Vertical Takeoff and Landing (eVTOL) aircraft. Built upon the **ISO 23247 reference architecture**, this framework links a 100% 3D-printed horizontal cantilever thrust stand to a multi-threaded Python analytics engine, an exact-CAD 3D thermal solver, closed-loop safety watchdogs, and Ansys Twin Builder over MQTT.
